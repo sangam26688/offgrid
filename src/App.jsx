@@ -18,6 +18,9 @@ import JewelryWatchesPage from "./pages/luxury/JewelryWatchesPage.jsx";
 import Footer from "./components/footer/Footer.jsx"; // Footer bhi add kar sakte ho
 import PrivacyPolicyPage from "./pages/privacy/PrivacyPolicyPage.jsx";
 import ClientCarePage from "./components/footer/ClientCareData.jsx";
+import BagsPage from "./pages/bag/Bag.jsx";
+import TrackOrderPage from "./components/footer/TrackOrder/TrackOrderPage.jsx"; // TrackOrderPage ko import kiya
+import Shipping from "./components/footer/Shiping/Shipping.jsx";
 
 const App = () => {
   return (
@@ -40,7 +43,9 @@ const App = () => {
             <Route path="/decor" element={<DecorLifestylePage />} />
             <Route path="/privacy" element={<PrivacyPolicyPage />} />
             <Route path="/client" element={<ClientCarePage />} />
-            
+            <Route path="/bag" element={<BagsPage />} />
+            <Route path="/TrackOrderPage" element={<TrackOrderPage />} />
+            <Route path="/Shipping" element={<Shipping />} />
           </Routes>
         </main>
 

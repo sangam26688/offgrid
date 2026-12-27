@@ -61,8 +61,8 @@ const BOUTIQUE = [
 
 const CARE = [
   ["Client Care", "/client"], // pehle "client" tha (relative), kisi bhi nested route par toot jaata tha
-  ["Global Shipping & Returns", "#shipping"],
-  ["Track Order", "#track-order"],
+  ["Global Shipping & Returns", "/shipping"],
+  ["Track Order", "/TrackOrderPage"],
   ["Privacy Policy", "/privacy"],
 ];
 

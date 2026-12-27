@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Plus, ShoppingBag, User, Search, Menu } from "lucide-react";
+import { Plus, ShoppingBag, User, Search, Menu, X } from "lucide-react";
 import MenuPage from "./Menu.jsx";
 import ContactPage from "./Contact.jsx";
 import CartDrawer from "./CartDrawer.jsx";
 import AuthModal from "../../assets/user/AuthModal.jsx";
+import AccountPage from "../../assets/AccountData/Account.jsx"; // Apna sahi path check kar lena
 
 export function GlassButton({
   icon: IconComponent,
@@ -45,6 +46,7 @@ export default function GlassNav({
   wishlistCount = 0,
   onOpenCart,
   handleRemoveCartItem,
+  onTrackOrder, // Optional: agar parent mein Track Order page hai
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -52,6 +54,8 @@ export default function GlassNav({
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isUserPanelOpen, setIsUserPanelOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -62,11 +66,19 @@ export default function GlassNav({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Agar parent se cartCount nahi aaya toh cartItems se calculate kar lega
-  const totalCartCount = cartCount > 0 ? cartCount : cartItems.reduce(
-    (acc, item) => acc + (item.quantity || 1),
-    0
-  );
+  const totalCartCount =
+    cartCount > 0
+      ? cartCount
+      : cartItems.reduce((acc, item) => acc + (item.quantity || 1), 0);
+
+  // User icon click: logged in -> AccountPage, warna -> AuthModal
+  const handleUserClick = () => {
+    if (currentUser) {
+      setIsAccountOpen(true);
+    } else {
+      setIsUserPanelOpen(true);
+    }
+  };
 
   return (
     <>
@@ -108,12 +120,17 @@ export default function GlassNav({
               )}
             </GlassButton>
 
+            {/* User / Account Button */}
             <GlassButton
               icon={User}
-              className="cursor-pointer p-2 sm:px-3.5 sm:py-2.5"
-              onClick={() => setIsUserPanelOpen(true)}
+              className="relative cursor-pointer p-2 sm:px-3.5 sm:py-2.5"
+              onClick={handleUserClick}
               aria-label="Account"
-            />
+            >
+              {currentUser && (
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white/80" />
+              )}
+            </GlassButton>
 
             <GlassButton
               icon={Search}
@@ -145,31 +162,84 @@ export default function GlassNav({
         </div>
       </nav>
 
-      {/* Fixed Search Dropdown Overlay */}
+      {/* Search Overlay */}
       {searchOpen && (
-        <div className="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 w-[min(92%,600px)] z-[1001] p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-neutral-900/95 border border-white/20 backdrop-blur-2xl shadow-2xl text-white">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] uppercase tracking-widest text-neutral-400">
-              Search Products
-            </span>
-            <button
-              onClick={() => setSearchOpen(false)}
-              className="text-xs underline text-neutral-400 cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-          <GlassInput
-            placeholder="Search collections, products…"
-            autoFocus
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <div className="mt-4 p-3 bg-white/10 rounded-xl text-xs text-neutral-200">
-              Searching for: "{searchQuery}"...
+        <div
+          className="fixed inset-0 z-[1001] bg-black/25 backdrop-blur-sm flex items-start justify-center pt-16 sm:pt-24 px-3 sm:px-4"
+          onClick={() => setSearchOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl bg-white border border-neutral-200 rounded-2xl shadow-xl p-3 sm:p-4 text-neutral-900"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="relative flex-1 flex items-center">
+                <Search
+                  size={16}
+                  className="absolute left-3.5 text-neutral-400 pointer-events-none"
+                />
+                <input
+                  type="text"
+                  autoFocus
+                  placeholder="Search collections, products..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-neutral-100 rounded-xl pl-10 pr-9 py-2.5 sm:py-3 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-black focus:bg-white transition-all"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 p-1 rounded-full text-neutral-400 hover:text-black transition-colors cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="px-2.5 py-2 text-xs font-medium text-neutral-600 hover:text-black transition-colors shrink-0 cursor-pointer"
+              >
+                Cancel
+              </button>
             </div>
-          )}
+
+            {searchQuery.trim() && (
+              <div className="mt-3 pt-3 border-t border-neutral-100 px-1 flex items-center justify-between text-xs text-neutral-500">
+                <span className="truncate">
+                  Searching for{" "}
+                  <strong className="text-neutral-900">"{searchQuery}"</strong>
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 shrink-0 ml-2">
+                  Live
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Account Page Overlay */}
+      {isAccountOpen && currentUser && (
+        <div className="fixed inset-0 z-[2500] overflow-y-auto bg-white">
+          <AccountPage
+            user={currentUser}
+            cart={cartItems}
+            brand={brand}
+            onRemoveFromCart={handleRemoveCartItem}
+            onBackToHome={() => setIsAccountOpen(false)}
+            onTrackOrder={(orderId) => {
+              setIsAccountOpen(false);
+              onTrackOrder?.(orderId);
+            }}
+            onLogout={() => {
+              setCurrentUser(null);
+              setIsAccountOpen(false);
+            }}
+          />
         </div>
       )}
 
@@ -189,6 +259,12 @@ export default function GlassNav({
         isOpen={isUserPanelOpen}
         onClose={() => setIsUserPanelOpen(false)}
         wishlistCount={wishlistCount}
+        brand={brand}
+        onAuthSuccess={(user) => {
+          setCurrentUser(user);
+          setIsUserPanelOpen(false);
+          setIsAccountOpen(true);
+        }}
       />
     </>
   );
